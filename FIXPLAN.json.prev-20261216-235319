@@ -1,0 +1,15 @@
+{
+ "steps": [
+  {
+   "id": "uppercase-ext",
+   "context": [
+    "tests/cli_contract.rs",
+    "src/cli.rs",
+    "src/source.rs",
+    "src/render_cmd.rs"
+   ],
+   "verify": "test",
+   "instruction": "协调者实测的单一失败：tests/cli_contract.rs 的 render_formats_blocks_and_syntax_errors——对大写扩展名文件（upper.MMD / note.MD / guide.MARKDOWN）执行 render 时命令退出 0，但产出的 SVG 里没有图块的节点文字（First），即大写扩展名文件的类型识别/图块提取走了错误路径（小写 flow.mmd 渲染正常）。修复：源文件扩展名识别必须大小写不敏感（.md/.markdown 按 Markdown 提取 mermaid 图块、.mmd 按纯 mermaid 源处理，与小写完全一致），render 与 build 两条路径都要核对。完成后全量 cargo test 须全绿，总量保持 ≤3,200 行。"
+  }
+ ]
+}
