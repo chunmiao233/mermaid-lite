@@ -24,11 +24,17 @@ fn paths_conflicts_and_png_subtree() {
     let root = temp.path();
     put(&root.join("docs/A.md"), FLOW_BLOCK);
     put(&root.join("docs/a.md"), FLOW_BLOCK);
-    run(root, &["build", "docs", "-o", "assets"])
-        .diag(3, "[E_COLLISION]")
-        .count("[E_COLLISION]", 2)
-        .sum("files=2 blocks=2 written=0 cached=0 stale=0 failed=0 updated=0 issues=2");
-    assert!(!root.join("assets").exists());
+    // On case-insensitive filesystems (default APFS/NTFS) A.md and a.md are
+    // the same file, so this two-source collision fixture cannot be staged;
+    // only run the scenario where the filesystem keeps them distinct.
+    let staged = fs::read_dir(root.join("docs")).unwrap().count();
+    if staged == 2 {
+        run(root, &["build", "docs", "-o", "assets"])
+            .diag(3, "[E_COLLISION]")
+            .count("[E_COLLISION]", 2)
+            .sum("files=2 blocks=2 written=0 cached=0 stale=0 failed=0 updated=0 issues=2");
+        assert!(!root.join("assets").exists());
+    }
 
     let temp = tmp();
     let root = temp.path();
