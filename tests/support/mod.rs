@@ -117,7 +117,11 @@ pub fn snap(root: &Path) -> Vec<(String, bool, Vec<u8>, Option<SystemTime>)> {
             let metadata = entry.metadata().unwrap();
             let modified = metadata.modified().ok();
             if metadata.is_dir() {
-                output.push((rel, true, Vec::new(), modified));
+                // Directory mtimes are not a reliable read-only signal on
+                // Windows (NTFS bumps them without any entry changing), so
+                // only file contents/mtimes are compared for directories'
+                // entries; the directory set itself is still compared.
+                output.push((rel, true, Vec::new(), None));
                 walk(base, &path, output);
             } else {
                 output.push((rel, false, fs::read(&path).unwrap(), modified));
